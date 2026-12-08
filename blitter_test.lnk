@@ -1,0 +1,5 @@
+FROM LIB:c.o "blitter_test.o"+"video.o"+"blitter.o"
+TO "blitter_test"
+LIB LIB:sc.lib LIB:amiga.lib
+NOICONS
+

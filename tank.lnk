@@ -1,0 +1,5 @@
+FROM LIB:c.o "tank_main.o"+"tank_game.o"+"tank_floor.o"+"tank_keys.o"+"tank_sound.o"+"tank_model.o"+"tank_tri_clip.o"+"tank_fast3d.o"+"tank_fast3d_asm.o"+"tank_floor_asm.o"+"tank_blit_queue.o"+"tank_blit_irq.o"+"tank_wargames_font.o"+"math3d.o"+"render3d.o"+"video.o"+"blitter.o"
+TO "tank"
+LIB LIB:sc.lib LIB:amiga.lib
+NOICONS
+

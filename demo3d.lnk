@@ -1,0 +1,5 @@
+FROM LIB:c.o "demo3d.o"+"math3d.o"+"render3d.o"+"video.o"+"blitter.o"
+TO "demo3d"
+LIB LIB:sc.lib LIB:amiga.lib
+NOICONS
+

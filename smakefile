@@ -1,0 +1,126 @@
+# SAS/C 6.x. Run SMake from the project root on the Amiga.
+# Compiler settings are in SCOPTIONS, read automatically by SC.
+
+CC = sc
+
+all: demo demo3d tank blitter_test math3d_test tank_test
+
+demo: demo.o video.o blitter.o smakefile SCOPTIONS
+	$(CC) LINK TO demo demo.o video.o blitter.o
+
+blitter_test: blitter_test.o video.o blitter.o smakefile SCOPTIONS
+	$(CC) LINK TO blitter_test blitter_test.o video.o blitter.o
+
+demo3d: demo3d.o math3d.o render3d.o video.o blitter.o smakefile SCOPTIONS
+	$(CC) LINK TO demo3d demo3d.o math3d.o render3d.o video.o blitter.o
+
+math3d_test: math3d_test.o math3d.o render3d.o blitter.o smakefile SCOPTIONS
+	$(CC) LINK TO math3d_test math3d_test.o math3d.o render3d.o blitter.o
+
+demo.o: src/demo.c include/hw.h include/video.h include/blitter.h smakefile SCOPTIONS
+	$(CC) OBJNAME=demo.o src/demo.c
+
+video.o: src/video.c include/hw.h include/video.h include/blitter.h smakefile SCOPTIONS
+	$(CC) OBJNAME=video.o src/video.c
+
+blitter.o: src/blitter.c include/hw.h include/blitter.h smakefile SCOPTIONS
+	$(CC) OBJNAME=blitter.o src/blitter.c
+
+blitter_test.o: tests/blitter_test.c include/video.h include/blitter.h smakefile SCOPTIONS
+	$(CC) OBJNAME=blitter_test.o tests/blitter_test.c
+
+demo3d.o: src/demo3d.c include/math3d.h include/render3d.h include/video.h include/hw.h include/blitter.h smakefile SCOPTIONS
+	$(CC) OBJNAME=demo3d.o src/demo3d.c
+
+math3d.o: src/math3d.c include/math3d.h smakefile SCOPTIONS
+	$(CC) OBJNAME=math3d.o src/math3d.c
+
+render3d.o: src/render3d.c include/render3d.h include/math3d.h include/blitter.h smakefile SCOPTIONS
+	$(CC) OBJNAME=render3d.o src/render3d.c
+
+math3d_test.o: tests/math3d_test.c include/render3d.h include/math3d.h smakefile SCOPTIONS
+	$(CC) OBJNAME=math3d_test.o tests/math3d_test.c
+
+# Build first, then run the hardware regression executable explicitly.
+check: math3d_test blitter_test
+	math3d_test
+	blitter_test
+
+# Only named build outputs are removed; no source-directory wildcards.
+clean:
+	-Delete QUIET demo blitter_test demo.o video.o blitter.o blitter_test.o
+	-Delete QUIET demo.lnk blitter_test.lnk
+	-Delete QUIET demo3d math3d_test demo3d.o math3d.o render3d.o math3d_test.o
+	-Delete QUIET demo3d.lnk math3d_test.lnk
+
+# Battlezone-style prototype. Run these targets from the project root.
+tank: tank_main.o tank_game.o tank_floor.o tank_keys.o tank_sound.o tank_model.o tank_tri_clip.o tank_fast3d.o tank_blit_queue.o tank_wargames_font.o math3d.o render3d.o video.o blitter.o src/tank/tank_fast3d_asm.asm src/tank/tank_floor_asm.asm src/tank/tank_blit_irq.asm smakefile SCOPTIONS
+	$(CC) OBJNAME=tank_fast3d_asm.o src/tank/tank_fast3d_asm.asm
+	Copy src/tank/tank_fast3d_asm.o TO tank_fast3d_asm.o
+	$(CC) OBJNAME=tank_floor_asm.o src/tank/tank_floor_asm.asm
+	Copy src/tank/tank_floor_asm.o TO tank_floor_asm.o
+	$(CC) OBJNAME=tank_blit_irq.o src/tank/tank_blit_irq.asm
+	Copy src/tank/tank_blit_irq.o TO tank_blit_irq.o
+	$(CC) LINK TO tank tank_main.o tank_game.o tank_floor.o tank_keys.o tank_sound.o tank_model.o tank_tri_clip.o tank_fast3d.o tank_fast3d_asm.o tank_floor_asm.o tank_blit_queue.o tank_blit_irq.o tank_wargames_font.o math3d.o render3d.o video.o blitter.o
+
+tank_main.o: src/tank/tank_main.c src/tank/tank_game.h src/tank/tank_floor.h include/hw.h include/video.h include/blitter.h include/render3d.h include/math3d.h src/tank/tank_keys.h src/tank/tank_sound.h src/tank/tank_model.h src/tank/tank_tri_clip.h src/tank/tank_fast3d.h src/tank/tank_blit_queue.h src/tank/tank_wargames_font.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_main.o src/tank/tank_main.c
+
+tank_game.o: src/tank/tank_game.c src/tank/tank_game.h include/math3d.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_game.o src/tank/tank_game.c
+
+tank_floor.o: src/tank/tank_floor.c src/tank/tank_floor.h src/tank/tank_game.h include/math3d.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_floor.o src/tank/tank_floor.c
+
+tank_test: tank_test.o tank_game.o tank_floor.o tank_keys.o tank_sound.o tank_model.o math3d.o render3d.o blitter.o src/tank/tank_floor_asm.asm smakefile SCOPTIONS
+	$(CC) OBJNAME=tank_floor_asm.o src/tank/tank_floor_asm.asm
+	Copy src/tank/tank_floor_asm.o TO tank_floor_asm.o
+	$(CC) LINK TO tank_test tank_test.o tank_game.o tank_floor.o tank_floor_asm.o tank_keys.o tank_sound.o tank_model.o math3d.o render3d.o blitter.o
+
+tank_test.o: src/tank/tank_test.c src/tank/tank_game.h src/tank/tank_floor.h include/math3d.h src/tank/tank_keys.h src/tank/tank_model.h include/render3d.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_test.o src/tank/tank_test.c
+
+check-tank: tank_test
+	tank_test
+
+clean-tank:
+	-Delete QUIET tank tank_test tank_main.o tank_game.o tank_floor.o tank_test.o tank_keys.o tank_sound.o tank_model.o tank_fast3d.o tank_floor_asm.o tank_blit_queue.o tank_blit_irq.o tank_wargames_font.o
+	-Delete QUIET tank.lnk tank_test.lnk
+
+tank_sound.o: src/tank/tank_sound.c src/tank/tank_sound.h src/tank/tank_game.h include/hw.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_sound.o src/tank/tank_sound.c
+
+tank_keys.o: src/tank/tank_keys.c src/tank/tank_keys.h src/tank/tank_game.h include/hw.h include/math3d.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_keys.o src/tank/tank_keys.c
+
+tank_model.o: src/tank/tank_model.c src/tank/tank_model.h include/render3d.h include/math3d.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_model.o src/tank/tank_model.c
+
+# Standalone triangle clipper validation; no display takeover.
+tank_tri_clip_test: tank_tri_clip_test.o tank_tri_clip.o math3d.o smakefile SCOPTIONS
+	$(CC) LINK TO tank_tri_clip_test tank_tri_clip_test.o tank_tri_clip.o math3d.o
+
+tank_tri_clip.o: src/tank/tank_tri_clip.c src/tank/tank_tri_clip.h include/math3d.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_tri_clip.o src/tank/tank_tri_clip.c
+
+tank_tri_clip_test.o: src/tank/tank_tri_clip_test.c src/tank/tank_tri_clip.h include/math3d.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_tri_clip_test.o src/tank/tank_tri_clip_test.c
+
+tank_fast3d.o: src/tank/tank_fast3d.c src/tank/tank_fast3d.h include/render3d.h include/math3d.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_fast3d.o src/tank/tank_fast3d.c
+
+tank_blit_queue.o: src/tank/tank_blit_queue.c src/tank/tank_blit_queue.h include/hw.h include/blitter.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_blit_queue.o src/tank/tank_blit_queue.c
+
+tank_wargames_font.o: src/tank/tank_wargames_font.c src/tank/tank_wargames_font.h smakefile SCOPTIONS
+	$(CC) IDIR=src/tank/ OBJNAME=tank_wargames_font.o src/tank/tank_wargames_font.c
+
+# Isolated SAS/C 68000 assembler smoke test; does not alter the game build.
+tank-fastasm:
+	$(CC) OBJNAME=tank_fast3d_asm.o src/tank/tank_fast3d_asm.asm
+	Copy src/tank/tank_fast3d_asm.o TO tank_fast3d_asm.o
+
+tank-floorasm:
+	$(CC) OBJNAME=tank_floor_asm.o src/tank/tank_floor_asm.asm
+	Copy src/tank/tank_floor_asm.o TO tank_floor_asm.o
+

@@ -1,0 +1,5 @@
+FROM LIB:c.o "tank_tri_clip_test.o"+"tank_tri_clip.o"+"math3d.o"
+TO "tank_tri_clip_test"
+LIB LIB:sc.lib LIB:amiga.lib
+NOICONS
+

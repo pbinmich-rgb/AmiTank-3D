@@ -1,0 +1,10 @@
+# Test-only entry point. Run from the project root:
+#   smake -f smakefile.test
+# Shared rules and options remain in smakefile and SCOPTIONS.
+
+all:
+	smake -f smakefile math3d_test
+	smake -f smakefile blitter_test
+
+check:
+	smake -f smakefile check

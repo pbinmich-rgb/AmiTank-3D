@@ -1,0 +1,5 @@
+FROM LIB:c.o "tank_test.o"+"tank_game.o"+"tank_floor.o"+"tank_floor_asm.o"+"tank_keys.o"+"tank_sound.o"+"tank_model.o"+"math3d.o"+"render3d.o"+"blitter.o"
+TO "tank_test"
+LIB LIB:sc.lib LIB:amiga.lib
+NOICONS
+
