@@ -1,5 +1,13 @@
-AMIGADEV STEP 3 - INTEGER 3D
-===========================
+QUICK START
+
+Copy the files to an Amiga disk:
+tank
+sounds/(all)
+tank_dashboard.iff
+tank_score.dat
+
+Run "tank".
+
 
 Target: Amiga 500, 68000, OCS, 512 KB Chip RAM plus up to 512 KB Fast RAM.
 Compiler: SAS/C 6.x. Graphics: direct custom-chip registers, no FPU or ECS.
