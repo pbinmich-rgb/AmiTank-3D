@@ -1,11 +1,6 @@
 QUICK START
 
-Copy the files to an Amiga disk:
-tank
-sounds/(all)
-tank_dashboard.iff
-tank_score.dat
-
+Use the "tank3.adf" floppy disk image
 Run "tank".
 
 
